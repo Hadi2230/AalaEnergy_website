@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ورود مدیر | Aala Energy</title>
+<style>
+body {
+    font-family: 'Courier New', monospace;
+    background:#000;
+    color:#00ff41;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:100vh;
+}
+.login-container {
+    background: rgba(0,255,65,0.05);
+    padding:30px;
+    border:1px solid #00ff41;
+    border-radius:12px;
+    width:100%;
+    max-width:400px;
+}
+h2 { text-align:center; margin-bottom:20px; }
+input[type=text], input[type=password] {
+    width:100%; padding:12px; margin-bottom:15px;
+    border:1px solid #00ff41; border-radius:8px;
+    background:#000; color:#00ff41;
+}
+button {
+    width:100%; padding:12px; border:none; border-radius:8px;
+    background:#00ff41; color:#000; font-weight:bold; cursor:pointer;
+}
+button:hover { background:#00b4d8; }
+.error { color:#ff4444; text-align:center; margin-bottom:10px; }
+</style>
+</head>
+<body>
+<div class="login-container">
+    <h2>ورود مدیر</h2>
+    <div id="errorMsg" class="error"></div>
+    <form id="loginForm">
+        <input type="text" name="username" placeholder="نام کاربری" required>
+        <input type="password" name="password" placeholder="رمز عبور" required>
+        <button type="submit">ورود</button>
+    </form>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const formData = new FormData(this);
+    const res = await fetch('login.php',{
+        method:'POST',
+        body: formData
+    });
+    const data = await res.json();
+    if(data.status==='success'){
+        window.location.href='admin.php';
+    } else {
+        document.getElementById('errorMsg').innerText = data.message;
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<?php
+session_start();
+if(!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in']!==true){
+    header('Location: login.html');
+    exit;
+}
+?>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت | Aala Energy</title>
+<link rel="icon" href="AiD-22.png" type="image/png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+:root {
+    --matrix-green:#00ff41;
+    --matrix-dark:#0a0a0a;
+    --matrix-darker:#000;
+    --accent:#00b4d8;
+    --light:#fff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    font-family:'Courier New', monospace;
+    background:var(--matrix-darker);
+    color:var(--matrix-green);
+    min-height:100vh;
+    padding:20px;
+}
+.container {
+    max-width:1450px;
+    margin:0 auto;
+}
+
+.header {
+    text-align:center;
+    margin-bottom:30px;
+    padding:20px;
+    border:2px solid var(--matrix-green);
+    background: rgba(0,255,65,0.05);
+    border-radius:12px;
+    position:relative;
+    overflow:hidden;
+}
+.header::before {
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:2px;
+    background:linear-gradient(90deg, transparent, var(--matrix-green), transparent);
+    animation:scan 3s linear infinite;
+}
+@keyframes scan { 0%{transform:translateX(-100%);} 100%{transform:translateX(100%);} }
+
+h1 { font-size:2.5rem; margin-bottom:10px; }
+
+.stats {
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:25px;
+}
+.stat-card {
+    padding:20px;
+    background:rgba(0,255,65,0.05);
+    border:1px solid var(--matrix-green);
+    border-radius:10px;
+    text-align:center;
+}
+.stat-number {
+    font-size:2rem;
+    font-weight:bold;
+    text-shadow:0 0 10px var(--matrix-green);
+}
+
+.actions {
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+.btn {
+    background: linear-gradient(135deg, var(--matrix-green), var(--accent));
+    color:var(--matrix-dark);
+    border:1px solid var(--matrix-green);
+    padding:12px 20px;
+    cursor:pointer;
+    font-weight:600;
+    border-radius:8px;
+}
+.btn:hover {
+    transform:translateY(-3px);
+    box-shadow:0 5px 15px rgba(0,255,65,0.3);
+}
+
+.btn.danger {
+    background: linear-gradient(135deg, #ff4444, #ff7777);
+    border-color:#ff4444;
+}
+
+.chart-box {
+    padding:20px;
+    background:rgba(0,255,65,0.05);
+    border:1px solid var(--matrix-green);
+    border-radius:10px;
+    margin-bottom:25px;
+}
+
+.data-table {
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background:rgba(0,255,65,0.03);
+    display:block;
+    max-height:550px;
+    overflow:auto;
+}
+.data-table th,
+.data-table td {
+    border:1px solid var(--matrix-green);
+    padding:12px;
+    white-space:nowrap;
+    text-align:right;
+}
+.data-table th {
+    background:rgba(0,255,65,0.1);
+    position:sticky;
+    top:0;
+}
+
+.empty-state {
+    padding:40px;
+    text-align:center;
+    opacity:0.7;
+}
+
+.sms-sent { color:#00ff41; font-weight:bold; }
+.sms-failed { color:#ff4444; font-weight:bold; }
+.sms-pending { color:#ffff00; font-weight:bold; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🔧 پنل مدیریت Aala Energy</h1>
+        <p>مدیریت درخواست‌ها • آمار بازدید • آمار دانلود</p>
+    </div>
+
+    <div class="stats" id="statsContainer"></div>
+
+    <div class="actions">
+        <button class="btn" onclick="refreshAll()">🔄 بروزرسانی</button>
+        <button class="btn" onclick="downloadExcel()">📥 خروجی Excel</button>
+        <button class="btn" onclick="downloadCSV()">📥 خروجی CSV</button>
+        <button class="btn danger" onclick="clearAllData()">🗑️ پاک کردن همه داده‌ها</button>
+        <a href="logout.php" class="btn danger">⛔ خروج</a>
+    </div>
+
+    <div class="chart-box">
+        <h3>📊 بازدید ۳۰ روز گذشته</h3>
+        <canvas id="visitsChart" height="120"></canvas>
+    </div>
+
+    <div class="chart-box">
+        <h3>📥 دانلود ۳۰ روز گذشته</h3>
+        <canvas id="downloadsChart" height="120"></canvas>
+    </div>
+
+    <div id="dataContainer"></div>
+</div>
+
+<script>
+// ----------------------------------------------------------------
+// دریافت آمار
+// ----------------------------------------------------------------
+async function fetchStats(){
+    const res = await fetch('get_stats.php');
+    const data = await res.json();
+    if(data.status==='success') return data.data;
+    console.error(data);
+    return null;
+}
+
+// ----------------------------------------------------------------
+// نمودارها
+// ----------------------------------------------------------------
+let visitsChart, downloadsChart;
+
+function renderCharts(stats){
+    const days = stats.visits_last_30.map(x=>x.day);
+    const hits = stats.visits_last_30.map(x=>x.hits);
+    const uniques = stats.visits_last_30.map(x=>x.uniques);
+
+    const dlDays = stats.downloads_last_30.map(x=>x.day);
+    const dlCounts = stats.downloads_last_30.map(x=>x.downloads);
+
+    if(visitsChart) visitsChart.destroy();
+    if(downloadsChart) downloadsChart.destroy();
+
+    visitsChart = new Chart(document.getElementById('visitsChart'), {
+        type:'line',
+        data:{
+            labels:days,
+            datasets:[
+                { label:'بازدید کل', data:hits },
+                { label:'بازدید یکتا', data:uniques }
+            ]
+        },
+        options:{ plugins:{ legend:{ labels:{ color:'#00ff41' }}} }
+    });
+
+    downloadsChart = new Chart(document.getElementById('downloadsChart'), {
+        type:'bar',
+        data:{
+            labels:dlDays,
+            datasets:[ { label:'دانلود', data:dlCounts } ]
+        },
+        options:{ plugins:{ legend:{ labels:{ color:'#00ff41' }}} }
+    });
+}
+
+// ----------------------------------------------------------------
+// آمار بالای صفحه
+// ----------------------------------------------------------------
+function updateStatsUI(stats){
+    document.getElementById('statsContainer').innerHTML = `
+        <div class="stat-card">
+            <div class="stat-number">${stats.total_hits}</div>
+            <div>کل بازدیدها</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">${stats.unique_today}</div>
+            <div>بازدید یکتا امروز</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">${stats.total_downloads}</div>
+            <div>کل دانلود کاتالوگ</div>
+        </div>
+    `;
+}
+
+// ----------------------------------------------------------------
+// دریافت درخواست‌ها
+// ----------------------------------------------------------------
+async function fetchSubmissions(){
+    const res = await fetch('get_submissions.php');
+    const data = await res.json();
+    if(data.status==='success') return data.data;
+    return [];
+}
+
+// ----------------------------------------------------------------
+// جدول داده‌ها
+// ----------------------------------------------------------------
+function generateTable(submissions){
+    const container = document.getElementById('dataContainer');
+    if(submissions.length===0){
+        container.innerHTML = `<div class="empty-state">📭 هیچ داده‌ای وجود ندارد</div>`;
+        return;
+    }
+
+    let html = `
+    <table class="data-table">
+    <thead><tr>
+        <th>ردیف</th><th>نام</th><th>موبایل</th><th>ایمیل</th>
+        <th>شرکت</th><th>سمت</th><th>استان</th>
+        <th>دیسپنسر</th><th>توان وال‌باکس</th><th>تعداد</th>
+        <th>کانکتور</th><th>نوع نصب</th><th>محل نصب</th>
+        <th>برق</th><th>فضا</th><th>پارکینگ</th>
+        <th>توضیحات</th><th>زمان‌بندی</th><th>بودجه</th>
+        <th>روش تماس</th><th>زمان مناسب</th><th>توضیحات تکمیلی</th><th>تاریخ ثبت</th>
+        <th>SMS</th>
+    </tr></thead><tbody>
+    `;
+
+    submissions.forEach((s,i)=>{
+        const smsClass = s.sms_status==="sent"?"sms-sent":(s.sms_status==="failed"?"sms-failed":"sms-pending");
+
+        html += `
+        <tr>
+            <td>${i+1}</td>
+            <td>${s.full_name}</td>
+            <td>${s.phone_number}</td>
+            <td>${s.email}</td>
+            <td>${s.company_name}</td>
+            <td>${s.position}</td>
+            <td>${s.province}</td>
+            <td>${s.dispenser_type}</td>
+            <td>${s.wallbox_power}</td>
+            <td>${s.wallbox_count}</td>
+            <td>${s.connector_type}</td>
+            <td>${s.installation_type}</td>
+            <td>${s.installation_location}</td>
+            <td>${s.electric_access}</td>
+            <td>${s.physical_space}</td>
+            <td>${s.total_parking}</td>
+            <td>${s.project_description}</td>
+            <td>${s.timeline}</td>
+            <td>${s.budget_range}</td>
+            <td>${s.contact_method}</td>
+            <td>${s.preferred_time}</td>
+            <td>${s.additional_notes}</td>
+            <td>${s.submission_date}</td>
+            <td class="${smsClass}">${s.sms_status}</td>
+        </tr>
+        `;
+    });
+
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+}
+
+// ----------------------------------------------------------------
+// خروجی‌ها
+// ----------------------------------------------------------------
+async function downloadExcel(){
+    const submissions = await fetchSubmissions();
+    if(!submissions.length) return alert("❌ داده‌ای نیست");
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(submissions);
+    XLSX.utils.book_append_sheet(wb, ws, "Requests");
+    XLSX.writeFile(wb, "AalaEnergy_Data.xlsx");
+}
+
+async function downloadCSV(){
+    const submissions = await fetchSubmissions();
+    if(!submissions.length){ alert("❌ داده‌ای نیست"); return; }
+    let csv = 'data:text/csv;charset=utf-8,\uFEFF';
+    const keys = Object.keys(submissions[0]);
+    csv += keys.join(',') + '\n';
+    submissions.forEach(row=>{
+        csv += keys.map(k=> '"' + (row[k]||'').toString().replace(/"/g,'""') + '"').join(',') + '\n';
+    });
+    const a = document.createElement('a');
+    a.href = encodeURI(csv);
+    a.download = "AalaEnergy_Data.csv";
+    a.click();
+}
+
+// ----------------------------------------------------------------
+// پاک‌کردن
+// ----------------------------------------------------------------
+async function clearAllData(){
+    if(!confirm("⚠️ مطمئنی؟")) return;
+    const res = await fetch('clear_submissions.php',{method:'POST'});
+    const data = await res.json();
+    if(data.status==='success'){ alert("پاک شد"); refreshAll(); }
+}
+
+// ----------------------------------------------------------------
+// بارگذاری کلی
+// ----------------------------------------------------------------
+async function refreshAll(){
+    const submissions = await fetchSubmissions();
+    generateTable(submissions);
+
+    const stats = await fetchStats();
+    if(stats){
+        updateStatsUI(stats);
+        renderCharts(stats);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", refreshAll);
+</script>
+</body>
+</html>

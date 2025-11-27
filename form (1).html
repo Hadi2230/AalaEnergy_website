@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aala Energy | فرم درخواست مشاوره فنی و اقتصادی</title>
+<link rel="icon" href="AiD-22.png" type="image/png">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css" rel="stylesheet">
+<style>
+:root {
+  --matrix-green: #00ff41;
+  --matrix-dark: #000;
+  --accent: #00b4d8;
+  --light: #fff;
+}
+
+* { 
+  margin: 0; 
+  padding: 0; 
+  box-sizing: border-box; 
+  scroll-behavior: smooth; 
+}
+
+body {
+  font-family: 'Vazir', sans-serif;
+  min-height: 100vh;
+  background: var(--matrix-dark);
+  color: var(--matrix-green);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 80px 15px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ماتریکس زمینه */
+canvas#matrix {
+  position: fixed;
+  top: 0; 
+  left: 0;
+  width: 100%; 
+  height: 100%;
+  z-index: -1;
+  background: var(--matrix-dark);
+}
+
+/* لوگو با انیمیشن Glow */
+.logo {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  width: 110px;
+  animation: glowLogo 3s ease-in-out infinite;
+  z-index: 10;
+  border-radius: 50%;
+  border: 2px solid var(--matrix-green);
+  padding: 5px;
+  background: rgba(0,0,0,0.8);
+}
+@keyframes glowLogo {
+  0%,100% { 
+    filter: drop-shadow(0 0 5px #00ff41); 
+    transform: scale(1);
+  }
+  50% { 
+    filter: drop-shadow(0 0 15px #00ff99); 
+    transform: scale(1.05);
+  }
+}
+
+/* فرم اصلی */
+.form-container {
+  width: 100%;
+  max-width: 900px;
+  background: rgba(0,0,0,0.85);
+  border: 2px solid var(--matrix-green);
+  border-radius: 15px;
+  box-shadow: 0 0 35px rgba(0,255,65,0.5);
+  padding: 40px;
+  animation: fadeIn 1.2s ease-out;
+  backdrop-filter: blur(3px);
+  position: relative;
+  overflow: hidden;
+}
+@keyframes fadeIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(30px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+.form-container::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(0,255,65,0.1), transparent);
+  animation: formScan 6s linear infinite;
+  z-index: 0;
+}
+@keyframes formScan {
+  0% { transform: rotate(0deg) translateY(-100%); }
+  100% { transform: rotate(360deg) translateY(-100%); }
+}
+
+/* تیتر */
+h1 {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 25px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--matrix-green);
+  position: relative;
+  overflow: hidden;
+  animation: fadeIn 1.2s ease-in-out;
+  z-index: 1;
+  position: relative;
+}
+
+/* نور متحرک روی تیتر */
+h1::after {
+  content: "";
+  position: absolute;
+  top: 0; 
+  left: -75px;
+  width: 50px; 
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,255,65,0.6), transparent);
+  animation: shine 3s infinite linear;
+}
+@keyframes shine {
+  0% { left: -75px; }
+  100% { left: 100%; }
+}
+
+/* استایل فیلدها */
+fieldset {
+  border: 1px solid rgba(0,255,65,0.3);
+  margin-bottom: 25px;
+  border-radius: 10px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  background: rgba(0,0,0,0.7);
+  position: relative;
+  z-index: 1;
+}
+fieldset:hover { 
+  border-color: #00ff99; 
+  box-shadow: 0 0 10px rgba(0,255,65,0.4); 
+}
+
+legend {
+  padding: 0 10px;
+  color: var(--accent);
+  font-weight: bold;
+  font-size: 1.05rem;
+  background: rgba(0,0,0,0.9);
+  border-radius: 5px;
+}
+
+label { 
+  display: block; 
+  margin-top: 15px; 
+  font-size: 0.95rem; 
+  color: rgba(0,255,65,0.9);
+  font-weight: 500;
+}
+
+.required::after {
+  content: " *";
+  color: #ff4444;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+textarea,
+select,
+input[type="number"] {
+  width: 100%;
+  padding: 12px;
+  background: rgba(0,255,65,0.07);
+  border: 1px solid rgba(0,255,65,0.3);
+  border-radius: 6px;
+  color: var(--light);
+  margin-top: 8px;
+  direction: rtl;
+  transition: all 0.3s ease;
+  font-family: 'Vazir', sans-serif;
+  font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: #00ff99;
+  box-shadow: 0 0 10px #00ff41;
+  outline: none;
+  background: rgba(0,255,65,0.1);
+}
+
+textarea { 
+  resize: vertical; 
+  min-height: 80px; 
+  line-height: 1.6;
+}
+
+/* گروه چک‌باکس‌ها */
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,255,65,0.05);
+  border: 1px solid rgba(0,255,65,0.3);
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 5px;
+  flex: 1;
+  min-width: 120px;
+  justify-content: center;
+}
+.checkbox-group label:hover {
+  border-color: #00ff99;
+  box-shadow: 0 0 8px #00ff41;
+  background: rgba(0,255,65,0.1);
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,255,65,0.05);
+  border: 1px solid rgba(0,255,65,0.3);
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 5px;
+  flex: 1;
+  min-width: 120px;
+  justify-content: center;
+}
+.radio-group label:hover {
+  border-color: #00ff99;
+  box-shadow: 0 0 8px #00ff41;
+  background: rgba(0,255,65,0.1);
+}
+
+input[type="checkbox"], 
+input[type="radio"] {
+  transform: scale(1.2);
+  accent-color: var(--matrix-green);
+}
+
+/* دکمه‌ها */
+button {
+  background: linear-gradient(135deg, var(--matrix-green), var(--accent));
+  color: #000;
+  border: none;
+  padding: 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.3s ease;
+  margin-top: 20px;
+  font-family: 'Vazir', sans-serif;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+button::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+  animation: btnShine 2s linear infinite;
+  z-index: -1;
+}
+@keyframes btnShine {
+  0% { transform: rotate(0deg) translateY(-100%); }
+  100% { transform: rotate(360deg) translateY(-100%); }
+}
+button:hover {
+  background: linear-gradient(135deg, #00cc33, #00a3d8);
+  box-shadow: 0 0 20px #00ff41;
+  transform: translateY(-2px);
+}
+button:disabled {
+  background: rgba(0,255,65,0.3);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.back-button {
+  display: block;
+  background: transparent;
+  border: 1px solid var(--matrix-green);
+  color: var(--matrix-green);
+  text-align: center;
+  margin-top: 20px;
+  padding: 12px;
+  font-weight: bold;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  font-family: 'Vazir', sans-serif;
+}
+.back-button:hover {
+  background: #00ff41;
+  color: #000;
+  box-shadow: 0 0 15px #00ff41;
+  transform: translateY(-2px);
+}
+
+/* پیام ارسال فرم */
+.message {
+  text-align: center;
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1rem;
+  position: relative;
+  z-index: 1;
+}
+.success { 
+  background: rgba(0,255,65,0.15); 
+  color: var(--matrix-green); 
+  border: 1px solid var(--matrix-green); 
+}
+.error { 
+  background: rgba(255,0,0,0.1); 
+  color: #ff5555; 
+  border: 1px solid #ff5555; 
+}
+.loading { 
+  background: rgba(0,180,216,0.1); 
+  color: var(--accent); 
+  border: 1px solid var(--accent); 
+}
+
+/* پیشرفت بارگذاری */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(0,255,65,0.1);
+  border-radius: 2px;
+  margin-top: 10px;
+  overflow: hidden;
+  display: none;
+}
+.progress {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--matrix-green));
+  transition: width 0.3s ease;
+  animation: progressPulse 2s ease-in-out infinite;
+}
+@keyframes progressPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* بخش‌های فرم */
+.form-section {
+  margin-bottom: 5px;
+}
+.section-title {
+  font-size: 1.1rem;
+  color: var(--accent);
+  margin-bottom: 15px;
+  padding-right: 10px;
+  border-right: 3px solid var(--matrix-green);
+}
+
+/* استایل برای فیلدهای کوچک */
+.small-input {
+  max-width: 200px;
+}
+
+/* استایل برای گروه فیلدها */
+.field-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 15px;
+}
+@media (max-width: 768px) {
+  .field-group {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* شمارنده کاراکتر */
+.char-counter {
+  font-size: 0.8rem;
+  color: rgba(0,255,65,0.6);
+  text-align: left;
+  margin-top: 5px;
+}
+.char-counter.warning {
+  color: #ffaa00;
+}
+.char-counter.error {
+  color: #ff4444;
+}
+
+/* ریسپانسیو */
+@media (max-width: 768px) {
+  body { 
+    padding: 60px 10px; 
+  }
+  .form-container { 
+    padding: 25px; 
+  }
+  .logo { 
+    width: 80px; 
+    top: 10px; 
+    left: 10px; 
+  }
+  h1 { 
+    font-size: 1.6rem; 
+  }
+  fieldset {
+    padding: 15px;
+  }
+  .checkbox-group label,
+  .radio-group label {
+    min-width: 100px;
+    font-size: 0.9rem;
+  }
+  button {
+    padding: 14px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-container { 
+    padding: 20px 15px; 
+  }
+  h1 { 
+    font-size: 1.4rem; 
+  }
+  legend {
+    font-size: 1rem;
+  }
+  .checkbox-group,
+  .radio-group {
+    flex-direction: column;
+  }
+  .checkbox-group label,
+  .radio-group label {
+    min-width: auto;
+    justify-content: flex-start;
+  }
+}
+
+/* انیمیشن برای فیلدهای ضروری پر نشده */
+input:invalid, textarea:invalid, select:invalid {
+  border-color: #ff4444;
+  animation: shake 0.5s ease-in-out;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* تگ اطلاعات */
+.info-tag {
+  display: inline-block;
+  background: rgba(0,180,216,0.1);
+  color: var(--accent);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  margin-right: 8px;
+  border: 1px solid rgba(0,180,216,0.3);
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<img src="AiD-22.png" alt="Aala Energy" class="logo">
+
+<div class="form-container">
+<h1>📋 فرم درخواست مشاوره فنی و اقتصادی</h1>
+
+<form id="consultationForm" method="POST" action="submit_form.php">
+
+<!-- بخش ۱: اطلاعات متقاضی -->
+<fieldset>
+<legend>👤 اطلاعات متقاضی</legend>
+
+<div class="field-group">
+  <div class="form-section">
+    <label for="fullName" class="required">نام و نام خانوادگی</label>
+    <input type="text" id="fullName" name="fullName" required placeholder="نام کامل خود را وارد کنید" />
+  </div>
+  
+  <div class="form-section">
+    <label for="phoneNumber" class="required">شماره تماس</label>
+    <input type="tel" id="phoneNumber" name="phoneNumber" required pattern="09[0-9]{9}" placeholder="09xxxxxxxxx" />
+    <div class="char-counter" id="phoneCounter"></div>
+  </div>
+</div>
+
+<div class="field-group">
+  <div class="form-section">
+    <label for="email">ایمیل</label>
+    <input type="email" id="email" name="email" placeholder="email@example.com" />
+  </div>
+  
+  <div class="form-section">
+    <label for="companyName">نام شرکت/سازمان</label>
+    <input type="text" id="companyName" name="companyName" placeholder="نام شرکت یا سازمان" />
+  </div>
+</div>
+
+<div class="field-group">
+  <div class="form-section">
+    <label for="position">سمت سازمانی</label>
+    <input type="text" id="position" name="position" placeholder="سمت شما در سازمان" />
+  </div>
+  
+  <div class="form-section">
+    <label for="province" class="required">استان و شهر</label>
+    <input type="text" id="province" name="province" required placeholder="مثال: تهران، تهران" />
+  </div>
+</div>
+
+</fieldset>
+
+<!-- بخش ۲: مشخصات فنی -->
+<fieldset>
+<legend>⚡ مشخصات فنی مورد نیاز</legend>
+
+<div class="form-section">
+  <label>نوع دیسپنسر مورد درخواست <span class="info-tag">انتخاب چندگانه</span></label>
+  <div class="checkbox-group">
+    <label><input type="checkbox" name="dispenserType[]" value="وال باکس" /> وال باکس</label>
+    <label><input type="checkbox" name="dispenserType[]" value="شارژر نیمه سریع" /> نیمه سریع (AC)</label>
+    <label><input type="checkbox" name="dispenserType[]" value="شارژر سریع" /> سریع (DC)</label>
+    <label><input type="checkbox" name="dispenserType[]" value="شارژر فوق سریع" /> فوق سریع (HPC)</label>
+  </div>
+</div>
+
+<div class="field-group">
+  <div class="form-section">
+    <label for="wallboxPower">توان مورد نظر (kW)</label>
+    <input type="text" id="wallboxPower" name="wallboxPower" placeholder="مثلاً 7.4 / 11 / 22 / 50" list="powerOptions" />
+    <datalist id="powerOptions">
+      <option value="7.4 kW">
+      <option value="11 kW">
+      <option value="22 kW">
+      <option value="50 kW">
+      <option value="150 kW">
+      <option value="350 kW">
+    </datalist>
+  </div>
+  
+  <div class="form-section">
+    <label for="wallboxCount">تعداد دستگاه</label>
+    <input type="number" id="wallboxCount" name="wallboxCount" min="1" max="100" value="1" />
+  </div>
+</div>
+
+<div class="form-section">
+  <label>نوع کانکتور <span class="info-tag">انتخاب چندگانه</span></label>
+  <div class="checkbox-group">
+    <label><input type="checkbox" name="connectorType[]" value="Type 2" /> Type 2 (Mennekes)</label>
+    <label><input type="checkbox" name="connectorType[]" value="CCS2" /> CCS2 (Combo 2)</label>
+    <label><input type="checkbox" name="connectorType[]" value="CHAdeMO" /> CHAdeMO</label>
+    <label><input type="checkbox" name="connectorType[]" value="GB/T" /> GB/T (چینی)</label>
+  </div>
+</div>
+
+<div class="form-section">
+  <label>نوع نصب</label>
+  <div class="radio-group">
+    <label><input type="radio" name="installationType" value="ایستاده" required /> ایستاده (Standing)</label>
+    <label><input type="radio" name="installationType" value="دیواری" /> دیواری (Wall-mounted)</label>
+    <label><input type="radio" name="installationType" value="ستونی" /> ستونی (Pole-mounted)</label>
+  </div>
+</div>
+
+</fieldset>
+
+<!-- بخش ۳: اطلاعات محل نصب -->
+<fieldset>
+<legend>🏢 اطلاعات پروژه و محل نصب</legend>
+
+<div class="form-section">
+  <label>محل نصب <span class="info-tag">انتخاب چندگانه</span></label>
+  <div class="checkbox-group">
+    <label><input type="checkbox" name="installationLocation[]" value="مرکز تجاری" /> مرکز تجاری</label>
+    <label><input type="checkbox" name="installationLocation[]" value="مجتمع مسکونی" /> مجتمع مسکونی</label>
+    <label><input type="checkbox" name="installationLocation[]" value="سازمان/اداره" /> سازمان / اداره</label>
+    <label><input type="checkbox" name="installationLocation[]" value="پایگاه عمومی" /> پایگاه عمومی</label>
+    <label><input type="checkbox" name="installationLocation[]" value="پارکینگ تجاری" /> پارکینگ تجاری</label>
+    <label><input type="checkbox" name="installationLocation[]" value="سایر" /> سایر</label>
+  </div>
+</div>
+
+<div class="field-group">
+  <div class="form-section">
+    <label>دسترسی برق موجود <span class="info-tag">انتخاب چندگانه</span></label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" name="electricAccess[]" value="تک فاز" /> تک‌فاز</label>
+      <label><input type="checkbox" name="electricAccess[]" value="سه فاز" /> سه‌فاز</label>
+      <label><input type="checkbox" name="electricAccess[]" value="برق صنعتی" /> برق صنعتی</label>
+    </div>
+  </div>
+  
+  <div class="form-section">
+    <label>فضای فیزیکی <span class="info-tag">انتخاب چندگانه</span></label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" name="physicalSpace[]" value="فضای باز" /> فضای باز</label>
+      <label><input type="checkbox" name="physicalSpace[]" value="پارکینگ سرپوشیده" /> پارکینگ سرپوشیده</label>
+      <label><input type="checkbox" name="physicalSpace[]" value="پارکینگ طبقاتی" /> پارکینگ طبقاتی</label>
+    </div>
+  </div>
+</div>
+
+<div class="field-group">
+  <div class="form-section">
+    <label for="totalParking">تعداد پارکینگ کل</label>
+    <input type="number" id="totalParking" name="totalParking" min="0" max="1000" placeholder="تعداد کل جای پارک" />
+  </div>
+  
+  <div class="form-section">
+    <label for="evParkingCount">تعداد پارکینگ اختصاصی EV</label>
+    <input type="number" id="evParkingCount" name="evParkingCount" min="0" max="100" placeholder="تعداد جای پارک EV" />
+  </div>
+</div>
+
+<div class="form-section">
+  <label for="projectDescription">توضیحات پروژه و نیازهای خاص</label>
+  <textarea id="projectDescription" name="projectDescription" placeholder="توضیحات کامل درباره پروژه، نیازهای خاص، محدودیت‌ها و ..." maxlength="1000"></textarea>
+  <div class="char-counter" id="descCounter">0/1000</div>
+</div>
+
+</fieldset>
+
+<!-- بخش ۴: زمان‌بندی و بودجه -->
+<fieldset>
+<legend>📅 زمان‌بندی و بودجه</legend>
+
+<div class="field-group">
+  <div class="form-section">
+    <label for="timeline">زمان‌بندی مورد نظر</label>
+    <select id="timeline" name="timeline">
+      <option value="">-- انتخاب کنید --</option>
+      <option value="فوری (کمتر از 1 ماه)">فوری (کمتر از 1 ماه)</option>
+      <option value="کوتاه مدت (1 تا 3 ماه)">کوتاه مدت (1 تا 3 ماه)</option>
+      <option value="میان مدت (3 تا 6 ماه)">میان مدت (3 تا 6 ماه)</option>
+      <option value="بلند مدت (بیش از 6 ماه)">بلند مدت (بیش از 6 ماه)</option>
+      <option value="در مرحله مطالعه">در مرحله مطالعه</option>
+    </select>
+  </div>
+  
+  <div class="form-section">
+    <label for="budgetRange">بازه بودجه (تومان)</label>
+    <select id="budgetRange" name="budgetRange">
+      <option value="">-- انتخاب کنید --</option>
+      <option value="زیر ۵۰ میلیون تومان">زیر ۵۰ میلیون تومان</option>
+      <option value="۵۰ تا ۱۰۰ میلیون تومان">۵۰ تا ۱۰۰ میلیون تومان</option>
+      <option value="۱۰۰ تا ۵۰۰ میلیون تومان">۱۰۰ تا ۵۰۰ میلیون تومان</option>
+      <option value="۵۰۰ میلیون تا ۱ میلیارد تومان">۵۰۰ میلیون تا ۱ میلیارد تومان</option>
+      <option value="بیش از ۱ میلیارد تومان">بیش از ۱ میلیارد تومان</option>
+      <option value="نیاز به مشاوره">نیاز به مشاوره قیمت</option>
+    </select>
+  </div>
+</div>
+
+</fieldset>
+
+<!-- بخش ۵: تماس -->
+<fieldset>
+<legend>📞 روش پیگیری و تماس</legend>
+
+<div class="form-section">
+  <label>روش‌های ارتباطی مورد نظر <span class="info-tag">انتخاب چندگانه</span></label>
+  <div class="checkbox-group">
+    <label><input type="checkbox" name="contactMethod[]" value="تماس تلفنی" /> تماس تلفنی</label>
+    <label><input type="checkbox" name="contactMethod[]" value="ایمیل" /> ایمیل</label>
+    <label><input type="checkbox" name="contactMethod[]" value="جلسه مشاوره" /> جلسه مشاوره</label>
+    <label><input type="checkbox" name="contactMethod[]" value="پیش‌فاکتور" /> پیش‌فاکتور</label>
+    <label><input type="checkbox" name="contactMethod[]" value="بازدید فنی" /> بازدید فنی</label>
+  </div>
+</div>
+
+<div class="field-group">
+  <div class="form-section">
+    <label for="preferredTime">زمان مناسب تماس</label>
+    <input type="text" id="preferredTime" name="preferredTime" placeholder="مثلاً صبح‌ها 9-12 یا عصرها 16-19" />
+  </div>
+  
+  <div class="form-section">
+    <label for="contactPerson">نام شخص رابط</label>
+    <input type="text" id="contactPerson" name="contactPerson" placeholder="نام شخصی که باید با او تماس بگیریم" />
+  </div>
+</div>
+
+<div class="form-section">
+  <label for="additionalNotes">توضیحات تکمیلی و سوالات خاص</label>
+  <textarea id="additionalNotes" name="additionalNotes" placeholder="هرگونه سوال، درخواست خاص یا توضیح اضافی ..." maxlength="500"></textarea>
+  <div class="char-counter" id="notesCounter">0/500</div>
+</div>
+
+</fieldset>
+
+<!-- نوار پیشرفت -->
+<div class="progress-bar" id="progressBar">
+  <div class="progress" id="progress"></div>
+</div>
+
+<button type="submit" id="submitBtn">
+  <span id="submitText">✅ ارسال فرم درخواست مشاوره</span>
+</button>
+
+<a href="index.html" class="back-button">⬅️ بازگشت به صفحه اصلی</a>
+
+<div id="responseMessage" class="message"></div>
+</form>
+</div>
+
+<script>
+// افکت ماتریکس
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+let width = canvas.width = window.innerWidth;
+let height = canvas.height = window.innerHeight;
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()*&^%";
+const fontSize = 18;
+const cols = Math.floor(width / fontSize);
+const drops = Array(cols).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#00ff41";
+  ctx.font = fontSize + "px monospace";
+  for (let i = 0; i < drops.length; i++) {
+    const text = letters.charAt(Math.floor(Math.random() * letters.length));
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix, 50);
+window.addEventListener("resize", () => {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+});
+
+// مدیریت شمارنده کاراکتر
+function setupCharCounter(textareaId, counterId, maxLength) {
+  const textarea = document.getElementById(textareaId);
+  const counter = document.getElementById(counterId);
+  
+  textarea.addEventListener('input', function() {
+    const length = this.value.length;
+    counter.textContent = `${length}/${maxLength}`;
+    
+    counter.className = 'char-counter';
+    if (length > maxLength * 0.8) {
+      counter.classList.add('warning');
+    }
+    if (length > maxLength) {
+      counter.classList.add('error');
+    }
+  });
+}
+
+// راه‌اندازی شمارنده‌ها
+setupCharCounter('projectDescription', 'descCounter', 1000);
+setupCharCounter('additionalNotes', 'notesCounter', 500);
+
+// شمارنده برای شماره تلفن
+const phoneInput = document.getElementById('phoneNumber');
+const phoneCounter = document.getElementById('phoneCounter');
+phoneInput.addEventListener('input', function() {
+  const value = this.value.replace(/\D/g, '');
+  phoneCounter.textContent = `${value.length}/11`;
+  if (value.length === 11) {
+    phoneCounter.className = 'char-counter';
+  } else {
+    phoneCounter.className = 'char-counter warning';
+  }
+});
+
+// مدیریت ارسال فرم
+document.getElementById("consultationForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  
+  const form = e.target;
+  const submitBtn = document.getElementById('submitBtn');
+  const submitText = document.getElementById('submitText');
+  const progressBar = document.getElementById('progressBar');
+  const progress = document.getElementById('progress');
+  const messageDiv = document.getElementById('responseMessage');
+  
+  // غیرفعال کردن دکمه و نمایش حالت لودینگ
+  submitBtn.disabled = true;
+  submitText.textContent = '⏳ در حال ارسال...';
+  progressBar.style.display = 'block';
+  
+  // شبیه‌سازی پیشرفت
+  let progressValue = 0;
+  const progressInterval = setInterval(() => {
+    progressValue += Math.random() * 10;
+    if (progressValue >= 90) {
+      clearInterval(progressInterval);
+    }
+    progress.style.width = progressValue + '%';
+  }, 200);
+  
+  try {
+    const formData = new FormData(form);
+    
+    // نمایش پیام لودینگ
+    messageDiv.className = 'message loading';
+    messageDiv.textContent = 'در حال ارسال اطلاعات...';
+    
+    const response = await fetch(form.action, {
+      method: "POST",
+      body: formData
+    });
+    
+    clearInterval(progressInterval);
+    progress.style.width = '100%';
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      messageDiv.className = 'message success';
+      messageDiv.innerHTML = `
+        <div style="margin-bottom: 10px;">${data.message}</div>
+        <div style="font-size: 0.9rem; opacity: 0.8;">وضعیت پیامک: ${data.sms_status}</div>
+      `;
+      form.reset();
+      
+      // ردیابی ارسال فرم موفق
+      trackFormSubmission('success');
+    } else {
+      messageDiv.className = 'message error';
+      messageDiv.textContent = data.message || 'خطا در ارسال فرم';
+      
+      // ردیابی ارسال فرم ناموفق
+      trackFormSubmission('error');
+    }
+  } catch (err) {
+    clearInterval(progressInterval);
+    messageDiv.className = 'message error';
+    messageDiv.textContent = '❌ خطا در برقراری ارتباط با سرور';
+    console.error('Form submission error:', err);
+    
+    // ردیابی خطای شبکه
+    trackFormSubmission('network_error');
+  } finally {
+    // بازنشانی دکمه
+    submitBtn.disabled = false;
+    submitText.textContent = '✅ ارسال فرم درخواست مشاوره';
+    
+    // مخفی کردن نوار پیشرفت بعد از 2 ثانیه
+    setTimeout(() => {
+      progressBar.style.display = 'none';
+      progress.style.width = '0%';
+    }, 2000);
+  }
+});
+
+// ردیابی ارسال فرم
+function trackFormSubmission(status) {
+  const img = new Image();
+  img.src = `track_visit.php?page=form_submission&status=${status}&r=${Math.random()}`;
+}
+
+// ردیابی بازدید از صفحه فرم
+function trackPageVisit() {
+  const img = new Image();
+  img.src = `track_visit.php?page=form&r=${Math.random()}`;
+}
+
+// اعتبارسنجی بلادرنگ
+function setupRealTimeValidation() {
+  const requiredFields = document.querySelectorAll('input[required], select[required]');
+  
+  requiredFields.forEach(field => {
+    field.addEventListener('blur', function() {
+      if (!this.value.trim()) {
+        this.style.borderColor = '#ff4444';
+        this.style.animation = 'shake 0.5s ease-in-out';
+      } else {
+        this.style.borderColor = '#00ff41';
+        this.style.animation = '';
+      }
+    });
+    
+    field.addEventListener('input', function() {
+      if (this.value.trim()) {
+        this.style.borderColor = '#00ff41';
+        this.style.animation = '';
+      }
+    });
+  });
+}
+
+// راه‌اندازی اولیه
+document.addEventListener('DOMContentLoaded', function() {
+  trackPageVisit();
+  setupRealTimeValidation();
+  
+  // نمایش اطلاعات فرم در کنسول برای دیباگ
+  console.log('📋 Aala Energy Consultation Form Loaded');
+  console.log('📍 Form tracking enabled');
+  console.log('⚡ Real-time validation active');
+});
+
+// مدیریت پیش‌بارگذاری مقادیر برای تست (فقط در حالت توسعه)
+if (window.location.href.includes('debug')) {
+  document.addEventListener('DOMContentLoaded', function() {
+    // این بخش فقط برای تست و توسعه استفاده شود
+    document.getElementById('fullName').value = 'تست کاربر';
+    document.getElementById('phoneNumber').value = '09123456789';
+    document.getElementById('email').value = 'test@example.com';
+    document.getElementById('province').value = 'تهران';
+    console.log('🧪 Debug mode: Form pre-filled for testing');
+  });
+}
+</script>
+</body>
+</html>
