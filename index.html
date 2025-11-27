@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aala Energy | راهکارهای نوآورانه شارژ خودروهای برقی</title>
+  <link rel="icon" href="AiD-22.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --matrix-green: #00ff41;
+      --matrix-dark: #050505;
+      --matrix-darker: #000000;
+      --accent: #00b4d8;
+      --accent-soft: #57e7ff;
+      --text: #f9f9f9;
+      --muted: rgba(255,255,255,0.6);
+      --glass: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.12);
+      --radius: 18px;
+      --transition: all .35s ease;
+      font-size: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Vazir', 'IRANSans', sans-serif;
+      background: radial-gradient(circle at 30% 20%, rgba(0,255,65,0.08), transparent 40%),
+                  radial-gradient(circle at 80% 0%, rgba(0,180,216,0.15), transparent 35%),
+                  var(--matrix-dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    canvas#matrixCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem;
+    }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 15px 40px rgba(5,5,5,0.45);
+    }
+
+    header {
+      margin-top: 2.5rem;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand img {
+      width: 70px;
+      height: 70px;
+    }
+
+    .brand strong {
+      font-size: 1.35rem;
+      letter-spacing: 2px;
+    }
+
+    nav {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .95rem;
+      padding: .35rem .9rem;
+      border-radius: 999px;
+      transition: var(--transition);
+    }
+
+    nav a:hover {
+      color: var(--matrix-green);
+      background: rgba(0,255,65,0.08);
+    }
+
+    .cta-btn {
+      background: linear-gradient(135deg, var(--matrix-green), var(--accent));
+      color: #020202;
+      font-weight: 700;
+      padding: .55rem 1.6rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0,255,65,0.25);
+    }
+
+    .hero {
+      margin-top: 1.5rem;
+      overflow: hidden;
+      min-height: 420px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    .hero-visual {
+      position: relative;
+      border-radius: calc(var(--radius) - 4px);
+      overflow: hidden;
+      min-height: 320px;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      padding: 2rem;
+      opacity: 0;
+      transition: opacity 1s ease;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero-slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.8) 100%);
+      z-index: 0;
+    }
+
+    .hero-slide-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+    }
+
+    .hero-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      line-height: 1.3;
+      color: var(--text);
+      text-shadow: 0 10px 20px rgba(0,0,0,0.45);
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.9;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-secondary {
+      border: 1px solid rgba(0,255,65,0.5);
+      color: var(--matrix-green);
+      padding: .5rem 1.5rem;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .hero-secondary:hover {
+      background: rgba(0,255,65,0.08);
+    }
+
+    .indicator-row {
+      display: flex;
+      gap: .4rem;
+      margin-top: 1rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: var(--matrix-green);
+      transform: scale(1.2);
+    }
+
+    .stats-row {
+      margin-top: 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-card {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      border-bottom: 2px solid transparent;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--matrix-green);
+    }
+
+    .stat-card span {
+      font-size: .9rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--matrix-green);
+    }
+
+    section {
+      margin-top: 3rem;
+      padding: 2.5rem 2rem;
+    }
+
+    section h2 {
+      font-size: 1.6rem;
+      margin-bottom: .9rem;
+    }
+
+    section p.section-desc {
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.3rem;
+    }
+
+    .solution-card {
+      padding: 1.4rem;
+      border-radius: calc(var(--radius) - 6px);
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.45);
+      transition: var(--transition);
+    }
+
+    .solution-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0,255,65,0.6);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+    }
+
+    .solution-card i {
+      font-size: 1.6rem;
+      color: var(--accent-soft);
+      margin-bottom: .85rem;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .timeline-step {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      padding: 1rem 1.2rem;
+      border: 1px dashed rgba(255,255,255,0.15);
+      border-radius: calc(var(--radius) - 8px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timeline-step::before {
+      content: attr(data-step);
+      font-size: .85rem;
+      color: var(--matrix-green);
+      position: absolute;
+      top: .85rem;
+      left: 1rem;
+      opacity: .35;
+    }
+
+    .timeline-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,255,65,0.4);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: calc(var(--radius) - 8px);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      min-height: 200px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.08);
+    }
+
+    .gallery-item::after {
+      content: attr(data-title);
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: .9rem;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.75));
+      font-size: .9rem;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    form input,
+    form select,
+    form textarea {
+      padding: .85rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(0,0,0,0.35);
+      color: var(--text);
+      font: inherit;
+      transition: var(--transition);
+    }
+
+    form input:focus,
+    form select:focus,
+    form textarea:focus {
+      outline: none;
+      border-color: var(--matrix-green);
+      background: rgba(0,0,0,0.55);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 0 1rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        flex-direction: column;
+        text-align: center;
+      }
+      nav {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrixCanvas"></canvas>
+  <div class="page-shell">
+    <header class="glass">
+      <div class="brand">
+        <img src="AiD-22.png" alt="Aala Energy Logo">
+        <div>
+          <strong>AALA ENERGY</strong>
+          <div style="color:var(--muted); font-size:.9rem;">EV Charger Intelligence</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#solutions">راهکارها</a>
+        <a href="#timeline">مراحل اجرا</a>
+        <a href="#gallery">گالری</a>
+        <a href="#contact">ارتباط</a>
+        <button class="cta-btn" onclick="window.location.href='catalogs.html'">کاتالوگ ۲۰۲۵</button>
+      </nav>
+    </header>
+
+    <section class="hero glass">
+      <div class="hero-visual" id="heroSlider">
+        <div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1200&q=80');">
+          <div class="hero-slide-content">
+            <p class="hero-desc">شبکه هوشمند شارژ سریع برای آینده حمل‌ونقل الکتریکی</p>
+          </div>
+        </div>
+      </div>
+      <div class="hero-info">
+        <p class="hero-title">
+          آینده شارژ خودروهای برقی
+          <span style="color:var(--matrix-green); display:block;">با معماری ماژولار و امن</span>
+        </p>
+        <p class="hero-desc">
+          آلا انرژی نسل تازه‌ای از ایستگاه‌های شارژ AC و DC را با طراحی مینیمال، مدیریت ابری و آنالیتیک پیشرفته ارائه می‌کند. کیفیت مهندسی‌شده ایرانی، آماده اتصال به اکوسیستم جهانی.
+        </p>
+        <div class="hero-actions">
+          <button class="cta-btn" onclick="scrollToSection('contact')">شروع همکاری</button>
+          <button class="hero-secondary" onclick="window.open('form.html','_blank')">
+            درخواست مشاوره
+          </button>
+        </div>
+        <div class="indicator-row" id="heroDots"></div>
+        <div style="display:flex; gap:1rem; color:var(--muted); font-size:.85rem;">
+          <div><i class="fa-solid fa-shield-halved"></i> گواهی CE & IEC</div>
+          <div><i class="fa-solid fa-plug-circle-bolt"></i> 7.4kW تا 350kW</div>
+          <div><i class="fa-solid fa-wifi"></i> هوشمند و متصل</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-row">
+      <div class="stat-card glass">
+        <span>بازدید امروز</span>
+        <div class="stat-value" id="todayVisits">--</div>
+        <span>درگاه‌های فعال سایت</span>
+      </div>
+      <div class="stat-card glass">
+        <span>دانلود کاتالوگ ۲۰۲۵</span>
+        <div class="stat-value" id="catalogDownloads">--</div>
+        <span>سهم بازار روز</span>
+      </div>
+      <div class="stat-card glass">
+        <span>درخواست‌های مشاوره</span>
+        <div class="stat-value" id="submissionCount">--</div>
+        <span>پروژه‌های در حال اجرا</span>
+      </div>
+      <div class="stat-card glass">
+        <span>تصاویر گالری فعال</span>
+        <div class="stat-value" id="galleryCount">--</div>
+        <span>داستان‌های موفقیت</span>
+      </div>
+    </div>
+
+    <section id="solutions" class="glass">
+      <h2>راهکارهای یکپارچه شارژ الکتریکی</h2>
+      <p class="section-desc">از شارژ خانگی تا شبکه‌های شارژ فوق سریع شهری، محصولات ما متناسب با نیازهای زیرساختی ایران طراحی شده‌اند.</p>
+      <div class="solutions-grid">
+        <article class="solution-card">
+          <i class="fa-solid fa-home"></i>
+          <h3>وال‌باکس هوشمند</h3>
+          <p>شارژرهای AC با توان ۷.۴ تا ۲۲ کیلووات، مدیریت بار هوشمند، اپلیکیشن موبایل و اتصال ابری.</p>
+        </article>
+        <article class="solution-card">
+          <i class="fa-solid fa-building-columns"></i>
+          <h3>ایستگاه‌های تجاری</h3>
+          <p>راهکار مناسب مراکز خرید، هتل‌ها و سازمان‌ها با رابط کاربری فارسی و گزارش‌گیری دقیق.</p>
+        </article>
+        <article class="solution-card">
+          <i class="fa-solid fa-bolt"></i>
+          <h3>شارژ سریع DC</h3>
+          <p>توان ۵۰، ۱۲۰ و ۳۵۰ کیلووات با پشتیبانی CCS2 و CHAdeMO، سیستم خنک‌کننده مایع و پرداخت خودکار.</p>
+        </article>
+        <article class="solution-card">
+          <i class="fa-solid fa-database"></i>
+          <h3>سکوی نرم‌افزاری</h3>
+          <p>داشبورد مدیریت، اتوماسیون نگهداری، API باز برای یکپارچه‌سازی و تحلیل داده‌های زنده.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="timeline" class="glass">
+      <h2>سفر مشتری با آلا انرژی</h2>
+      <p class="section-desc">فرآیند شفاف از تحقیق تا بهره‌برداری با پشتیبانی اختصاصی.</p>
+      <div class="timeline">
+        <div class="timeline-step glass" data-step="01">
+          <div class="timeline-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+          <div>
+            <h3>ارزیابی و امکان‌سنجی</h3>
+            <p>بازدید فنی، بررسی ظرفیت برق، تحلیل مدل کسب‌وکار و همسوسازی با الزامات استاندارد.</p>
+          </div>
+        </div>
+        <div class="timeline-step glass" data-step="02">
+          <div class="timeline-icon"><i class="fa-solid fa-sitemap"></i></div>
+          <div>
+            <h3>طراحی راهکار اختصاصی</h3>
+            <p>انتخاب معماری، تعیین توان، طراحی جانمایی و ارائه شبیه‌سازی هزینه-فایده.</p>
+          </div>
+        </div>
+        <div class="timeline-step glass" data-step="03">
+          <div class="timeline-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+          <div>
+            <h3>پیاده‌سازی و راه‌اندازی</h3>
+            <p>نصب تجهیزات، آموزش تیم، راه‌اندازی نرم‌افزار کنترل و تحویل مستندات.</p>
+          </div>
+        </div>
+        <div class="timeline-step glass" data-step="04">
+          <div class="timeline-icon"><i class="fa-solid fa-headset"></i></div>
+          <div>
+            <h3>پشتیبانی و بهینه‌سازی</h3>
+            <p>مانیتورینگ ۲۴/۷، سرویس پریونتیو، گزارش‌های تحلیلی و بهینه‌سازی درآمدی.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="glass">
+      <h2>گالری پروژه‌ها</h2>
+      <p class="section-desc">مروری بر اجراهای منتخب آلا انرژی در ایران و منطقه.</p>
+      <div class="gallery-grid" id="galleryGrid">
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=500&q=80" alt="EV">
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=500&q=80" alt="Station">
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=500&q=80" alt="Smart grid">
+        </div>
+      </div>
+      <div style="margin-top:1.5rem; text-align:center;">
+        <button class="hero-secondary" onclick="window.location.href='catalogs.html'">مشاهده نمونه‌کارهای بیشتر</button>
+      </div>
+    </section>
+
+    <section class="glass" id="story">
+      <h2>چرا اعتماد به آلا انرژی؟</h2>
+      <p class="section-desc">ما ترکیبی از طراحی صنعتی ایرانی، فناوری ابری و سرویس اختصاصی ارائه می‌دهیم.</p>
+      <div class="solutions-grid">
+        <div class="solution-card">
+          <h3>زنجیره ارزش کامل</h3>
+          <p>از طراحی و تولید تا نصب، آموزش و پشتیبانی در یک اکوسیستم داخلی هماهنگ.</p>
+        </div>
+        <div class="solution-card">
+          <h3>Connected Intelligence</h3>
+          <p>داشبورد ابری فارسی، هشدار بلادرنگ، مدیریت کاربران و API استاندارد OCPP 1.6/2.0.</p>
+        </div>
+        <div class="solution-card">
+          <h3>پایداری و اقتصاد</h3>
+          <p>بهینه‌سازی مصرف انرژی، مدیریت بار و مدل درآمدی اشتراکی برای سرمایه‌گذاران.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="glass">
+      <h2>ارتباط با تیم توسعه پروژه</h2>
+      <p class="section-desc">برای دریافت مشاوره فنی و اقتصادی، فرم زیر را تکمیل کنید یا با ما تماس بگیرید.</p>
+      <div class="contact-grid">
+        <div>
+          <form id="quickForm">
+            <input type="text" name="fullName" placeholder="نام و نام خانوادگی *" required>
+            <input type="tel" name="phoneNumber" placeholder="شماره تماس (۰۹...)" pattern="09[0-9]{9}" required>
+            <input type="email" name="email" placeholder="ایمیل (اختیاری)">
+            <select name="province" required>
+              <option value="">استان پروژه *</option>
+              <option>تهران</option>
+              <option>خراسان رضوی</option>
+              <option>فارس</option>
+              <option>اصفهان</option>
+              <option>سایر...</option>
+            </select>
+            <textarea name="projectDescription" placeholder="توضیح مختصر نیاز شما" rows="4"></textarea>
+            <button class="cta-btn" type="submit" id="submitQuick">ارسال و دریافت مشاوره</button>
+            <div id="quickMessage" style="font-size:.9rem;"></div>
+          </form>
+        </div>
+        <div class="solution-card" style="height:100%;">
+          <h3>اطلاعات تماس</h3>
+          <ul style="list-style:none; margin-top:1rem; display:flex; flex-direction:column; gap:.75rem; color:var(--muted);">
+            <li><i class="fa-solid fa-phone"></i> ۵۸۶۳۵</li>
+            <li><i class="fa-solid fa-envelope"></i> info@aalaenergy.com</li>
+            <li><i class="fa-solid fa-location-dot"></i> تهران، خیابان شهید مطهری، خیابان فجر، کوچه شهید نظری، پلاک ۷</li>
+            <li><i class="fa-solid fa-clock"></i> شنبه تا چهارشنبه ۹ الی ۱۸</li>
+          </ul>
+          <div style="margin-top:1.5rem;">
+            <button class="hero-secondary" onclick="window.location.href='form.html'">
+              تکمیل فرم پیشرفته
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Aala Energy &copy; 2025 | اتصال آینده حمل‌ونقل الکتریکی</p>
+    </footer>
+  </div>
+
+  <div id="imageModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:100; align-items:center; justify-content:center;">
+    <span id="closeModal" style="position:absolute; top:2rem; left:2rem; font-size:2rem; cursor:pointer;">&times;</span>
+    <img id="modalImg" src="" alt="" style="max-width:90%; max-height:80%; border-radius:var(--radius); border:1px solid rgba(255,255,255,0.2);">
+  </div>
+
+  <script>
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    const matrixChars = '01<>/\\{}[]*&^%$#@!ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const fontSize = 16;
+    const drops = [];
+    let columns = canvas.width / fontSize;
+    for (let i = 0; i < columns; i++) drops[i] = Math.random() * -20;
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff41';
+      ctx.font = fontSize + "px 'Courier New'";
+      drops.forEach((y, idx) => {
+        const text = matrixChars.charAt(Math.floor(Math.random() * matrixChars.length));
+        ctx.fillText(text, idx * fontSize, y * fontSize);
+        if (y * fontSize > canvas.height && Math.random() > 0.975) drops[idx] = 0;
+        drops[idx]++;
+      });
+    }
+    setInterval(drawMatrix, 45);
+
+    const heroState = { slides: [], current: 0, interval: null };
+    function renderHero() {
+      const slider = document.getElementById('heroSlider');
+      const dots = document.getElementById('heroDots');
+      slider.innerHTML = '';
+      dots.innerHTML = '';
+      heroState.slides.forEach((slide, index) => {
+        const el = document.createElement('div');
+        el.className = 'hero-slide';
+        el.style.backgroundImage = `linear-gradient(120deg, rgba(5,5,5,0.3), rgba(5,5,5,0.85)), url('${slide.image_path || slide.file_url}')`;
+        el.innerHTML = `
+          <div class="hero-slide-content">
+            <p class="hero-desc">${slide.description || 'زیرساختی مطمئن برای رشد صنعت خودروی برقی'}</p>
+          </div>
+        `;
+        if (index === heroState.current) el.classList.add('active');
+        slider.appendChild(el);
+
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (index === heroState.current ? ' active' : '');
+        dot.onclick = () => goToSlide(index);
+        dots.appendChild(dot);
+      });
+    }
+
+    function goToSlide(index) {
+      heroState.current = index;
+      renderHero();
+    }
+
+    function startHeroLoop() {
+      if (heroState.interval) clearInterval(heroState.interval);
+      heroState.interval = setInterval(() => {
+        heroState.current = (heroState.current + 1) % heroState.slides.length;
+        renderHero();
+      }, 6000);
+    }
+
+    async function loadHeroSlides() {
+      try {
+        const res = await fetch('get_hero_slides.php');
+        const data = await res.json();
+        heroState.slides = (data.status === 'success' && data.data.length) ? data.data : [
+          { image_path: 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1200&q=80', description: 'پوشش کامل شارژ سریع در بزرگراه‌ها' },
+          { image_path: 'https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=1200&q=80', description: 'طراحی زیبا برای فضاهای عمومی و تجاری' }
+        ];
+        renderHero();
+        startHeroLoop();
+      } catch (err) {
+        console.error('Hero error', err);
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch('get_stats.php', { credentials: 'include' });
+        const { status, data } = await res.json();
+        if (status === 'success') {
+          const map = {
+            todayVisits: data.today_visits,
+            catalogDownloads: data.catalog_downloads,
+            submissionCount: data.submission_count,
+            galleryCount: data.gallery_count
+          };
+          Object.entries(map).forEach(([id, value]) => {
+            document.getElementById(id).textContent = (value ?? 0).toLocaleString('fa-IR');
+          });
+        }
+      } catch (err) {
+        console.error('Stats error', err);
+      }
+    }
+
+    async function loadGallery() {
+      try {
+        const res = await fetch('get_gallery.php?media_type=image&limit=6');
+        const { status, data } = await res.json();
+        if (status === 'success' && data.length) {
+          const grid = document.getElementById('galleryGrid');
+          grid.innerHTML = '';
+          data.slice(0,6).forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'gallery-item';
+            card.dataset.title = item.title || 'پروژه تخصصی';
+            card.innerHTML = `<img src="${item.file_url}" alt="${item.title || ''}" loading="lazy">`;
+            card.onclick = () => openModal(item.file_url, item.title);
+            grid.appendChild(card);
+          });
+        }
+      } catch (err) {
+        console.error('Gallery error', err);
+      }
+    }
+
+    function openModal(src, title='') {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('imageModal').style.display = 'flex';
+      document.getElementById('imageModal').dataset.title = title;
+    }
+
+    document.getElementById('closeModal').onclick = () => document.getElementById('imageModal').style.display = 'none';
+    document.getElementById('imageModal').onclick = e => {
+      if (e.target.id === 'imageModal') document.getElementById('imageModal').style.display = 'none';
+    };
+
+    function scrollToSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('quickForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('submitQuick');
+      const msg = document.getElementById('quickMessage');
+      btn.disabled = true;
+      btn.textContent = 'در حال ارسال...';
+      msg.textContent = '';
+      try {
+        const formData = new FormData(e.target);
+        const res = await fetch('submit_form.php', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          msg.style.color = '#00ff41';
+          msg.textContent = data.message || 'درخواست شما ثبت شد.';
+          e.target.reset();
+        } else {
+          msg.style.color = '#ff6b6b';
+          msg.textContent = data.message || 'خطا در ارسال فرم.';
+        }
+      } catch (err) {
+        msg.style.color = '#ff6b6b';
+        msg.textContent = 'خطای شبکه. لطفاً دوباره تلاش کنید.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ارسال و دریافت مشاوره';
+      }
+    });
+
+    function trackVisit() {
+      const img = new Image();
+      img.src = `track_visit.php?page=modern_home&r=${Math.random()}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadHeroSlides();
+      loadStats();
+      loadGallery();
+      trackVisit();
+    });
+  </script>
+</body>
+</html>
