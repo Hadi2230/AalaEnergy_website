@@ -937,19 +937,19 @@ h3 { font-size:1.3rem; margin:15px 0; color:var(--matrix-green); }
 
     <!-- تب‌ها -->
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('requests')">
+        <button class="tab-btn active" data-tab="requests" onclick="switchTab(event, 'requests')">
             <i class="fas fa-list"></i> درخواست‌ها
         </button>
-        <button class="tab-btn" onclick="switchTab('media')">
+        <button class="tab-btn" data-tab="media" onclick="switchTab(event, 'media')">
             <i class="fas fa-images"></i> مدیریت مدیا
         </button>
-        <button class="tab-btn" onclick="switchTab('hero')">
+        <button class="tab-btn" data-tab="hero" onclick="switchTab(event, 'hero')">
             <i class="fas fa-sliders-h"></i> هیرو اسلایدها
         </button>
-        <button class="tab-btn" onclick="switchTab('stats')">
+        <button class="tab-btn" data-tab="stats" onclick="switchTab(event, 'stats')">
             <i class="fas fa-chart-bar"></i> آمار پیشرفته
         </button>
-        <button class="tab-btn" onclick="switchTab('settings')">
+        <button class="tab-btn" data-tab="settings" onclick="switchTab(event, 'settings')">
             <i class="fas fa-cog"></i> تنظیمات
         </button>
     </div>
@@ -1051,10 +1051,10 @@ h3 { font-size:1.3rem; margin:15px 0; color:var(--matrix-green); }
                 <h3><i class="fas fa-upload"></i> آپلود مدیا جدید</h3>
                 
                 <div class="media-type-selector">
-                    <div class="media-type-btn active" onclick="setMediaType('image')">
+                    <div class="media-type-btn active" onclick="setMediaType(event, 'image')">
                         <i class="fas fa-image"></i> تصویر
                     </div>
-                    <div class="media-type-btn" onclick="setMediaType('video')">
+                    <div class="media-type-btn" onclick="setMediaType(event, 'video')">
                         <i class="fas fa-video"></i> ویدیو
                     </div>
                 </div>
@@ -1144,12 +1144,12 @@ h3 { font-size:1.3rem; margin:15px 0; color:var(--matrix-green); }
                     <i class="fas fa-file-video"></i> انتخاب نوع محتوا:
                 </div>
                 <div class="media-type-selector">
-                    <div class="media-type-btn active" onclick="setHeroMediaType('image')">
+                    <div class="media-type-btn active" onclick="setHeroMediaType(event, 'image')">
                         <i class="fas fa-image"></i> 
                         <div>اسلاید تصویری</div>
                         <small>JPG, PNG, WebP, GIF</small>
                     </div>
-                    <div class="media-type-btn" onclick="setHeroMediaType('video')">
+                    <div class="media-type-btn" onclick="setHeroMediaType(event, 'video')">
                         <i class="fas fa-video"></i>
                         <div>اسلاید ویدیویی</div>
                         <small>MP4, WebM, MOV, AVI</small>
@@ -1340,12 +1340,21 @@ let currentMediaType = 'image';
 let currentHeroMediaType = 'image';
 
 // سوئیچ بین تب‌ها
-function switchTab(tabName) {
+function switchTab(evt, tabName) {
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
     
-    document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
-    document.getElementById(tabName).classList.add('active');
+    const targetButton = evt?.currentTarget || document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+    const targetContent = document.getElementById(tabName);
+
+    if (targetButton) {
+        targetButton.classList.add('active');
+    }
+    if (targetContent) {
+        targetContent.classList.add('active');
+    }
+
+    localStorage.setItem('admin_last_tab', tabName);
 
     // بارگذاری داده‌های خاص تب
     if (tabName === 'media') {
@@ -1717,12 +1726,15 @@ async function loadHeroSlides() {
 }
 
 // مدیریت نوع مدیا در هیرو
-function setHeroMediaType(type) {
+function setHeroMediaType(evt, type) {
     currentHeroMediaType = type;
     
-    // آپدیت دکمه‌ها
-    document.querySelectorAll('.media-type-btn').forEach(btn => btn.classList.remove('active'));
-    event.currentTarget.classList.add('active');
+    // آپدیت دکمه‌ها فقط در بخش هیرو
+    const selectorGroup = evt?.currentTarget?.closest('.media-type-selector');
+    if (selectorGroup) {
+        selectorGroup.querySelectorAll('.media-type-btn').forEach(btn => btn.classList.remove('active'));
+        evt.currentTarget.classList.add('active');
+    }
     
     // آپدیت فیلدهای فرم
     document.getElementById('heroMediaType').value = type;
@@ -1797,12 +1809,15 @@ function previewHeroMedia(input) {
 }
 
 // تنظیم نوع مدیا
-function setMediaType(type) {
+function setMediaType(evt, type) {
     currentMediaType = type;
     
-    // آپدیت دکمه‌ها
-    document.querySelectorAll('.media-type-btn').forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
+    // آپدیت دکمه‌ها فقط در بخش آپلود گالری
+    const selectorGroup = evt?.currentTarget?.parentElement;
+    if (selectorGroup) {
+        selectorGroup.querySelectorAll('.media-type-btn').forEach(btn => btn.classList.remove('active'));
+        evt.currentTarget.classList.add('active');
+    }
     
     // آپدیت فیلدهای فرم
     document.getElementById('mediaType').value = type;
@@ -2356,6 +2371,13 @@ function showError(containerId, message) {
 document.addEventListener('DOMContentLoaded', function() {
     loadRequests();
     
+    const savedTab = localStorage.getItem('admin_last_tab');
+    if (savedTab && savedTab !== 'requests') {
+        switchTab(null, savedTab);
+    } else {
+        localStorage.setItem('admin_last_tab', 'requests');
+    }
+    
     // نمایش انیمیشن‌های اولیه
     setTimeout(() => {
         document.querySelectorAll('.stat-card').forEach((card, index) => {
@@ -2368,8 +2390,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // مدیریت رویدادهای صفحه
 window.addEventListener('beforeunload', function() {
-    // ذخیره وضعیت فعلی
-    localStorage.setItem('admin_last_tab', document.querySelector('.tab-btn.active').getAttribute('onclick').match(/'([^']+)'/)[1]);
+    const activeTab = document.querySelector('.tab-btn.active')?.dataset?.tab;
+    if (activeTab) {
+        localStorage.setItem('admin_last_tab', activeTab);
+    }
 });
 </script>
 </body>
