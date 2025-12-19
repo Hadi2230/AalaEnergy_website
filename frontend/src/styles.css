@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Persian-friendly defaults */
+:root {
+  color-scheme: dark;
+}
+
+html {
+  font-family: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+}
+
+/* Better tap highlights on mobile */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Subtle selection */
+::selection {
+  background: rgba(34, 211, 238, 0.25);
+}
+
+/* Smooth scrolling for anchor navigation */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Utility: hide scrollbar glow issues */
+body {
+  background: radial-gradient(1200px 600px at 20% 10%, rgba(34, 211, 238, 0.10), transparent 55%),
+    radial-gradient(900px 500px at 85% 5%, rgba(0, 255, 136, 0.08), transparent 55%),
+    linear-gradient(180deg, #050B16 0%, #030611 100%);
+}
