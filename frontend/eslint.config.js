@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default tseslint.config(
   {
-    ignores: ['dist']
+    ignores: ['dist', 'postcss.config.cjs', 'tailwind.config.ts', 'vite.config.ts']
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
